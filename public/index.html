@@ -1,23 +1,21 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Sell Your Cards</title>
 
   <!-- Link CSS -->
   <link rel="stylesheet" href="style.css">
+<link rel="icon" href="/images/nexus-192.png">
+<link rel="stylesheet" href="/nexus.css">
 </head>
 
- <!-- Image Zoom Modal -->
-<div id="imageModal" class="image-modal hidden">
-  <button id="imageModalClose" class="image-modal-close" type="button">×</button>
-  <img id="imageModalImg" alt="Card image large view" />
-</div>
-
-<body>
+ <body>
 <header class="topbar">
   <a class="brand" href="/index.html">
-    <img src="/images/riftbound-logo.jpg" alt="Riftbound Trading Co" class="site-logo" />
-    <span class="brand-name">Riftbound Trading Co</span>
+    <img src="/images/nexus-192.png" alt="" class="site-logo" />
+    <span class="brand-name">NEXUS<small>Collectible Market</small></span>
   </a>
 
   <nav class="navlinks">
@@ -44,8 +42,8 @@
 
 
 
-<h1 class="page-title">Sell Your Cards</h1>
-<p class="page-subtitle">Search our buylist, add your cards, and submit your sell order.</p>
+<main class="page"><h1 class="page-title">Sell Your Cards</h1>
+<p class="page-subtitle">Find your card, choose its condition and see our offer.</p>
 
 <div class="sell-controls">
   <div class="sell-search">
@@ -71,6 +69,7 @@
 
 
 <!-- ✅ ONE class attribute -->
+<div class="cart-tools"><a href="/sell-cart.html">View sell cart</a><button id="clearSell" type="button">Clear sell cart</button></div>
 <div id="sellGrid" class="buy-grid"></div>
 
 <div id="imageModal" class="image-modal hidden">
@@ -80,75 +79,11 @@
 
 
   <!-- SEARCH RESULTS -->
-  <div id="results"></div>
+  </main>
 
-  <!-- ORDER SUMMARY -->
-  <h3>Your Sell Order</h3>
-
-  <ul id="orderList"></ul>
-
-  <p>
-    Total: $<span id="total">0.00</span>
-  </p>
-
-  <!-- SELL FORM -->
-  <form id="sellForm">
-
-    <label>
-      Your Name
-      <input type="text" id="name" required>
-    </label>
-
-    <label>
-      Email Address
-      <input type="email" id="email" required>
-    </label>
-
-    <label>
-      Cards You’re Selling
-      <textarea
-        id="cards"
-        placeholder="Your selected cards will appear here"
-        readonly
-      ></textarea>
-    </label>
-
-    <button type="submit">
-      Submit Sell Order
-    </button>
-
-  </form>
-
-  <!-- CONFIRMATION MESSAGE -->
-  <p id="message"></p>
-
-<!-- Image Modal -->
-<div id="imageModal" class="hidden" style="
-  position:fixed; inset:0; background:rgba(0,0,0,.75);
-  display:flex; align-items:center; justify-content:center;
-  z-index:9999; padding:24px;
-">
-  <button id="imageModalClose" style="
-    position:absolute; top:16px; right:16px;
-    font-size:28px; background:transparent; border:0; color:#fff; cursor:pointer;
-  " aria-label="Close">×</button>
-
-  <img id="imageModalImg" alt="Card image large view" style="
-    max-width:min(92vw, 900px); max-height:88vh;
-    border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,.5);
-  ">
-</div>
-
-
-
-  <!-- Link JavaScript (must be last) -->
-<!-- Load scripts at the bottom (order matters) -->
-<script src="sell-render.js?v=1"></script>
-<script src="script.js?v=999"></script> <!-- your existing sell page logic -->
-<script src="cart-badge.js?v=1"></script>
+  <script src="/script.js?v=58"></script>
+<script src="/cart-badge.js?v=1"></script>
 <script src="/sell-cart-badge.js"></script>
-<script src="/image-modal.js?v=1"></script>
-
 </body>
 </html>
 

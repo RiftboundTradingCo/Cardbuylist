@@ -388,7 +388,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="product-card">
           ${imgSrc ? `
             <div class="card-img-wrap ${showFoil ? "foil" : ""}">
-              <img class="card-zoom-img" src="${imgSrc}" alt="${name}" />
+              <img loading="lazy" decoding="async" class="card-zoom-img" src="${imgSrc}" alt="${name}" />
               ${showFoil ? `<div class="foil-badge" title="Foil">✨ FOIL</div>` : ""}
             </div>
           ` : ""}
@@ -435,6 +435,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       gridEl.appendChild(card);
     });
+    if (!gridEl.childElementCount) gridEl.textContent = "No matching cards. Try a different search or filter.";
   }
 
   function rerender() {
@@ -587,4 +588,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   window.addEventListener("cart:changed", () => renderMiniCart(catalog));
+
+  const clear = document.getElementById('clearBuy');
+  if (clear) {
+    const sync = () => { clear.disabled = !loadBuyCart().length; };
+    sync();
+    window.addEventListener('cart:changed',sync);
+    clear.addEventListener('click', () => {
+      if (confirm('Remove every item from your buy cart?')) {
+        saveBuyCart([]);
+        rerender();
+      }
+    });
+  }
 });

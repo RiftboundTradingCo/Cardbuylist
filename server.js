@@ -1000,6 +1000,20 @@ app.post("/api/create-checkout-session", async (req, res) => {
 /* =========================
    SELL SUBMIT (DB-backed)
 ========================= */
+const {offers, reserveOffers} = require('./customer-offers');
+app.get('/api/selllist', async (req,res) => {
+  res.set('Cache-Control','no-store');
+  try {
+    const {rows} = await pool.query(`SELECT sku,name,image,set_code,card_number,rarity,foil,
+      price_nm,price_lp,price_mp,max_nm,max_lp,max_mp FROM app.selllist
+      WHERE (price_nm>0 AND max_nm>0) OR (price_lp>0 AND max_lp>0) OR (price_mp>0 AND max_mp>0)`);
+    res.json({ok:true,selllist:offers(rows)});
+  } catch (e) {
+    console.error('Buylist unavailable',e.code);
+    res.status(500).json({ok:false,error:'Could not load offers'});
+  }
+});
+
 app.post("/api/submit", async (req, res) => {
   try {
     const name = String(req.body?.name || "Sell Customer").trim();
@@ -1014,37 +1028,13 @@ app.post("/api/submit", async (req, res) => {
     const userIdRaw = getSessionUserId(req);
     const userId = isUuid(userIdRaw) ? userIdRaw : null;
 
-    const lines = [];
-    let totalCents = 0;
-
-    for (const l of order) {
-      const sku = String(l?.sku || "").trim();
-      const cardName = String(l?.name || "").trim();
-      const condition = normalizeCondition(l?.condition);
-      const qty = Math.max(0, Number(l?.qty || 0));
-
-      const unitPriceCents = Number(l?.unitPriceCents || 0);
-      const lineTotalCents = Number(l?.lineTotalCents || unitPriceCents * qty);
-
-      if (!sku || qty <= 0) continue;
-
-      lines.push({
-        sku,
-        name: cardName || sku,
-        condition,
-        qty,
-        unitPriceCents,
-        lineTotalCents,
-      });
-
-      totalCents += lineTotalCents;
-    }
-
-    if (!lines.length) return res.status(400).json({ ok: false, error: "No valid items in sell order" });
-
+    let lines, totalCents;
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      lines = await reserveOffers(client,order);
+      totalCents = lines.reduce((sum,line)=>sum+line.lineTotalCents,0);
+
 
       await client.query(
         `INSERT INTO app.orders
@@ -1071,23 +1061,6 @@ app.post("/api/submit", async (req, res) => {
             ln.lineTotalCents,
           ]
         );
-      }
-
-      for (const ln of lines) {
-        const tab = String(ln.condition || "").toUpperCase();
-        const col = tab === "LP" ? "max_lp" : tab === "MP" ? "max_mp" : "max_nm";
-
-        const r = await client.query(
-          `UPDATE app.selllist
-              SET ${col} = GREATEST(${col} - $2, 0),
-                  updated_at = NOW()
-            WHERE sku = $1`,
-          [ln.sku, ln.qty]
-        );
-
-        if (r.rowCount === 0) {
-          throw new Error(`Selllist row missing for sku ${ln.sku}`);
-        }
       }
 
       for (const ln of lines) {
@@ -1167,6 +1140,7 @@ app.post("/api/submit", async (req, res) => {
 
     return res.json({ ok: true, orderId });
   } catch (e) {
+    if (e.offerConflict) return res.status(409).json({ok:false,error:e.message});
     console.error("Sell submit error:", e);
     return res.status(500).json({ ok: false, error: e.message || "Could not submit" });
   }

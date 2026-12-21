@@ -269,7 +269,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="product-card">
           ${imgSrc ? `
             <div class="card-img-wrap ${showFoil ? "foil" : ""}">
-              <img class="card-zoom-img" src="${imgSrc}" alt="${name}" />
+              <img loading="lazy" decoding="async" class="card-zoom-img" src="${imgSrc}" alt="${name}" />
               ${showFoil ? `<div class="foil-badge" title="Foil">✨ FOIL</div>` : ""}
             </div>
           ` : ""}
@@ -285,8 +285,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           </div>
 
           <div class="product-meta">
-            <div>Buy Price: <strong class="priceText">$0.00</strong></div>
-            <div>Max capacity: <strong class="maxText">0</strong></div>
+            <div>Our offer: <strong class="priceText">$0.00</strong></div>
+            <div>Wanted: <strong class="maxText">0</strong></div>
             <div>In cart: <strong class="inCartText">0</strong> • Remaining: <strong class="remText">0</strong></div>
           </div>
 
@@ -298,7 +298,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <button class="qty-plus" type="button">+</button>
           </div>
 
-          <button class="addBtn" type="button">Add to Sell Order</button>
+          <button class="addBtn" type="button">Add to Sell Cart</button>
         </div>
       `;
 
@@ -307,6 +307,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       gridEl.appendChild(card);
     }
+    if (!gridEl.childElementCount) gridEl.textContent = "No matching offers. Try a different card or filter.";
   }
 
   // ---------- interactions (delegation) ----------
@@ -417,6 +418,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // render now, and whenever filters/search change
   renderGrid();
+  if (!ALL_ITEMS.length) gridEl.textContent = "No open offers right now.";
 
   if (searchEl) searchEl.addEventListener("input", renderGrid);
   if (clearSearchEl) {
@@ -430,4 +432,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (setFilterEl) setFilterEl.addEventListener("change", renderGrid);
 
   if (typeof window.updateCartBadges === "function") window.updateCartBadges();
+
+  const clear = document.getElementById('clearSell');
+  if (clear) {
+    const sync = () => { clear.disabled = !loadCart().length; };
+    sync();
+    window.addEventListener('cart:changed',sync);
+    clear.addEventListener('click', () => {
+      if (confirm('Remove every item from your sell cart?')) {
+        saveCart([]);
+        renderGrid();
+      }
+    });
+  }
 });
